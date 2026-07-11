@@ -57,7 +57,8 @@ npm test                     # host-routing + offer state machine + money tests
 | Var | Required | Purpose |
 | --- | --- | --- |
 | `APP_PRIMARY_HOST` | yes | Host serving the admin dashboard (`app.yourdomain.com`; `localhost:3000` in dev) |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | Single admin login |
+| `ADMIN_EMAIL` | yes | Admin login email |
+| `ADMIN_PASSWORD_HASH` | yes | scrypt hash of the admin password (`npm run hash-password -- 'pw'`) — never the plaintext |
 | `SESSION_SECRET` | yes | 16+ random chars; signs the session cookie |
 | `DATABASE_URL` | prod only | Neon Postgres URL. Unset locally → embedded PGlite in `.data/` (auto-migrates) |
 | `RESEND_API_KEY` | no | Unset → emails logged to console |

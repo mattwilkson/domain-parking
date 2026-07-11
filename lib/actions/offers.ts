@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import { eq } from "drizzle-orm";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/lib/db";
 import { normalizeHost } from "@/lib/host";
@@ -10,6 +9,7 @@ import { createId } from "@/lib/id";
 import { transition, OfferTransitionError, type OfferAction } from "@/lib/offers";
 import { parseDollarsToCents } from "@/lib/money";
 import { rateLimit } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/client-ip";
 import { adminOfferUrl } from "@/lib/urls";
 import { isAdminSession } from "@/lib/auth";
 import {
@@ -35,15 +35,6 @@ const offerFormSchema = z.object({
   amount: z.string().trim().optional(),
   message: z.string().trim().max(2000).optional(),
 });
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip") ||
-    "unknown"
-  );
-}
 
 /**
  * Public: buyer submits an offer (or buy-now request) from a parked page.

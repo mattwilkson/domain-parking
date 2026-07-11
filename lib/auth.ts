@@ -1,6 +1,9 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { timingSafeEqual } from "crypto";
+
+// NOTE: this module is imported by proxy.ts (Edge runtime), so it must stay
+// free of Node-only APIs. Password hashing (Node scrypt) lives in
+// lib/credentials.ts, which the middleware never imports.
 
 export const SESSION_COOKIE = "dp_session";
 const SESSION_DAYS = 7;
@@ -11,26 +14,6 @@ function secretKey(): Uint8Array {
     throw new Error("SESSION_SECRET env var must be set (16+ chars)");
   }
   return new TextEncoder().encode(secret);
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const ab = Buffer.from(a);
-  const bb = Buffer.from(b);
-  if (ab.length !== bb.length) {
-    // still do a comparison to keep timing flat
-    timingSafeEqual(ab, ab);
-    return false;
-  }
-  return timingSafeEqual(ab, bb);
-}
-
-export function checkCredentials(email: string, password: string): boolean {
-  const adminEmail = process.env.ADMIN_EMAIL;
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  if (!adminEmail || !adminPassword) return false;
-  const emailOk = safeEqual(email.trim().toLowerCase(), adminEmail.toLowerCase());
-  const passOk = safeEqual(password, adminPassword);
-  return emailOk && passOk;
 }
 
 export async function createSessionToken(email: string): Promise<string> {
