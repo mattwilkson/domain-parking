@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // PGlite (local dev database) ships wasm that must not be bundled
+  serverExternalPackages: ["@electric-sql/pglite"],
 };
 
 export default nextConfig;
