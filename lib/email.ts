@@ -10,11 +10,14 @@ async function sendMail(to: string, subject: string, html: string) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || "Domain Sales <onboarding@resend.dev>";
   if (!key) {
-    const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    console.log(
-      `[email:dry-run] to=${to} subject="${subject}"` +
-        (links.length ? `\n  links: ${links.join(" ")}` : "")
-    );
+    // In production, never print magic-link URLs (they contain bearer tokens)
+    // to the logs. Locally, keep them for convenience during manual testing.
+    let line = `[email:dry-run] to=${to} subject="${subject}"`;
+    if (process.env.NODE_ENV !== "production") {
+      const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+      if (links.length) line += `\n  links: ${links.join(" ")}`;
+    }
+    console.log(line);
     return;
   }
   try {

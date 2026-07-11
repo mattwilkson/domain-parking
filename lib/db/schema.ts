@@ -97,6 +97,9 @@ export const offers = pgTable(
     lastActor: offerActorEnum("last_actor").notNull().default("buyer"),
     // Magic-link token for the buyer's thread view on the parked domain
     threadToken: text("thread_token").notNull().unique(),
+    // The token only works until this time; refreshed on each new message so
+    // an active negotiation stays live, and a leaked link goes stale.
+    tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

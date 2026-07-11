@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { normalizeHost } from "@/lib/host";
 import { formatCents } from "@/lib/money";
+import { isThreadExpired } from "@/lib/offers";
 import { BuyerRespondForm } from "@/components/BuyerRespondForm";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,11 @@ export default async function OfferThreadPage({
     },
   });
 
-  if (!offer || offer.listing.domain !== domain) {
+  if (
+    !offer ||
+    offer.listing.domain !== domain ||
+    isThreadExpired(offer.tokenExpiresAt)
+  ) {
     return (
       <main className="flex flex-1 items-center justify-center px-6 py-24">
         <p className="text-stone-500">This link is invalid or has expired.</p>

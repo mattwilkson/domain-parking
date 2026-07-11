@@ -26,6 +26,23 @@ export const TERMINAL_STATUSES: readonly OfferStatus[] = [
   "expired",
 ];
 
+/**
+ * Magic-link tokens are bearer credentials, so they expire. The window is
+ * refreshed on every new message (see the offer actions), so a live
+ * negotiation never breaks; a leaked/forgotten link goes stale 30 days after
+ * the last activity.
+ */
+export const THREAD_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function newThreadExpiry(): Date {
+  return new Date(Date.now() + THREAD_TOKEN_TTL_MS);
+}
+
+/** Null (legacy rows) is treated as expired — fail closed. */
+export function isThreadExpired(expiresAt: Date | null | undefined): boolean {
+  return !expiresAt || expiresAt.getTime() < Date.now();
+}
+
 export class OfferTransitionError extends Error {}
 
 export function isTerminal(status: OfferStatus): boolean {

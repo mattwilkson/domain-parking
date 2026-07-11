@@ -81,6 +81,7 @@ async function main() {
           status: "new",
           lastActor: "buyer",
           threadToken: token,
+          tokenExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         })
         .returning();
       await db.insert(schema.offerMessages).values({

@@ -21,6 +21,8 @@ const listingSchema = z.object({
 });
 
 async function requireAdmin(): Promise<string | null> {
+  // TODO(multi-tenant): every listing mutation below must also verify the
+  // target row belongs to the logged-in owner before writing.
   return (await isAdminSession()) ? null : "Not authorized.";
 }
 

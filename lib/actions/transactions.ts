@@ -11,6 +11,7 @@ import { isAdminSession } from "@/lib/auth";
  */
 export async function updateTransaction(formData: FormData): Promise<void> {
   if (!(await isAdminSession())) return;
+  // TODO(multi-tenant): scope the transaction/listing lookup by owner.
 
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "");

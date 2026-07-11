@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   transition,
   isTerminal,
+  isThreadExpired,
+  newThreadExpiry,
   OfferTransitionError,
   type OfferStatus,
   type Actor,
@@ -98,5 +100,22 @@ describe("terminal states", () => {
         );
       }
     }
+  });
+});
+
+describe("thread token expiry", () => {
+  it("a fresh expiry is in the future and not expired", () => {
+    const exp = newThreadExpiry();
+    expect(exp.getTime()).toBeGreaterThan(Date.now());
+    expect(isThreadExpired(exp)).toBe(false);
+  });
+
+  it("a past timestamp is expired", () => {
+    expect(isThreadExpired(new Date(Date.now() - 1000))).toBe(true);
+  });
+
+  it("null/undefined (legacy rows) fail closed as expired", () => {
+    expect(isThreadExpired(null)).toBe(true);
+    expect(isThreadExpired(undefined)).toBe(true);
   });
 });

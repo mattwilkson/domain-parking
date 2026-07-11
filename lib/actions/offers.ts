@@ -6,7 +6,13 @@ import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/lib/db";
 import { normalizeHost } from "@/lib/host";
 import { createId } from "@/lib/id";
-import { transition, OfferTransitionError, type OfferAction } from "@/lib/offers";
+import {
+  transition,
+  OfferTransitionError,
+  newThreadExpiry,
+  isThreadExpired,
+  type OfferAction,
+} from "@/lib/offers";
 import { parseDollarsToCents } from "@/lib/money";
 import { rateLimit } from "@/lib/ratelimit";
 import { clientIp } from "@/lib/client-ip";
@@ -116,6 +122,7 @@ export async function submitOffer(
       status: isBuyNow ? "accepted" : "new",
       lastActor: "buyer",
       threadToken: token,
+      tokenExpiresAt: newThreadExpiry(),
     })
     .returning();
 
@@ -190,6 +197,12 @@ export async function buyerRespond(
     with: { listing: { with: { owner: true } } },
   });
   if (!offer) return { ok: false, error: "This link is no longer valid." };
+  if (isThreadExpired(offer.tokenExpiresAt)) {
+    return {
+      ok: false,
+      error: "This offer link has expired. Please submit a new offer.",
+    };
+  }
 
   let amount = offer.currentAmount;
   if (action === "counter") {
@@ -222,6 +235,7 @@ export async function buyerRespond(
       currentAmount: amount,
       lastActor: "buyer",
       updatedAt: new Date(),
+      tokenExpiresAt: newThreadExpiry(),
     })
     .where(eq(schema.offers.id, offer.id));
 
@@ -271,6 +285,7 @@ export async function adminOfferAction(
   formData: FormData
 ): Promise<FormState> {
   if (!(await isAdminSession())) return { ok: false, error: "Not authorized." };
+  // TODO(multi-tenant): scope the offer lookup by the logged-in owner.
 
   const offerId = String(formData.get("offerId") || "");
   const action = String(formData.get("action") || "") as OfferAction;
@@ -316,6 +331,8 @@ export async function adminOfferAction(
       currentAmount: amount,
       lastActor: "owner",
       updatedAt: new Date(),
+      // Countering emails the buyer a fresh link, so keep the token alive.
+      tokenExpiresAt: newThreadExpiry(),
     })
     .where(eq(schema.offers.id, offer.id));
 

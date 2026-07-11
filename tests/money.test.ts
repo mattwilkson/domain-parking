@@ -17,6 +17,12 @@ describe("parseDollarsToCents", () => {
     expect(parseDollarsToCents("1.234")).toBeNull();
     expect(parseDollarsToCents("1e10")).toBeNull();
   });
+
+  it("rejects amounts over the $10M cap (avoids DB integer overflow)", () => {
+    expect(parseDollarsToCents("10000000")).toBe(1_000_000_000); // exactly $10M ok
+    expect(parseDollarsToCents("10000000.01")).toBeNull(); // just over
+    expect(parseDollarsToCents("999999999")).toBeNull(); // ~$1B
+  });
 });
 
 describe("formatCents", () => {
