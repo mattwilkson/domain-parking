@@ -44,3 +44,6 @@ next-env.d.ts
 
 # local dev database (PGlite)
 .data/
+
+# local operational notes (never push)
+ACTION_ITEMS.md
